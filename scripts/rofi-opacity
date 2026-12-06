@@ -1,0 +1,10 @@
+#!/bin/sh
+# Opacidad de la ventana activa (rofi). Pone _NET_WM_WINDOW_OPACITY; picom la respeta porque las
+# reglas de opacidad de picom.conf excluyen a las ventanas que tienen esa propiedad. "Automática" la quita.
+win=$(xdotool getactivewindow 2>/dev/null) || exit 1
+sel=$(printf '%s\n' "Automática (reglas de picom)" 100 95 90 85 80 70 60 50 | rofi -dmenu -i -p "opacidad" -theme-str 'window { width: 320px; } listview { lines: 9; }')
+case "$sel" in
+    "") exit 0 ;;
+    Auto*) xprop -id "$win" -remove _NET_WM_WINDOW_OPACITY ;;
+    *) xprop -id "$win" -f _NET_WM_WINDOW_OPACITY 32c -set _NET_WM_WINDOW_OPACITY $(( sel * 4294967295 / 100 )) ;;
+esac
